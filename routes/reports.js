@@ -371,7 +371,13 @@ router.get('/:id', requireAuth, async (req, res) => {
     }
     const pdfBuf = Buffer.concat(bufs);
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="slip-service-${row.id}.pdf"`);
+    let fnFd = {};
+    try { fnFd = JSON.parse(row.form_data || '{}'); } catch (e) {}
+    const fnTgl = String(fnFd.tanggal || '').replace(/\D/g, '').slice(0, 8);
+    const fnClient = String(fnFd.nama_client || '').replace(/[\\/:*?"<>|\r\n\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+    const fileName = ['slip-service-' + row.id, fnTgl, fnClient].filter(Boolean).join(' ') + '.pdf';
+    const asciiName = fileName.replace(/[^\x20-\x7E]/g, '_');
+    res.setHeader('Content-Disposition', `attachment; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(fileName)}`);
     res.setHeader('Content-Length', pdfBuf.length);
     res.end(pdfBuf);
   });
