@@ -1246,11 +1246,12 @@
 
         const msg = encodeURIComponent(
           `Yth. ${clientName || 'Bapak/Ibu'},\n\n` +
-          `Berikut adalah detail Slip Service dari *Jember Pest Control* untuk pekerjaan hari ini:\n\n` +
+          `Berikut adalah detail Slip Service dari *Local Pest Control* untuk pekerjaan hari ini:\n\n` +
           extraInfo +
           `Klik tautan di bawah ini untuk mengunduh laporan PDF digital yang lengkap:\n${url}\n\n` +
           `Link unduhan berlaku selama 7 hari. Jika Link Expired, Silahkan Hubungi Kami Kembali. Terima kasih atas kepercayaan Anda. 🙏\n\n` +
-          `Jika Anda masih mengalami keluhan hama, silakan sampaikan melalui formulir berikut:\n${location.origin}/formulir-keluhan.html`
+          `Jika Anda masih mengalami keluhan hama, silakan sampaikan melalui formulir berikut:\n${location.origin}/formulir-keluhan.html\n\n` +
+          `*Sosial Media*\nWebsite: https://www.localpestcontrol.id\nInstagram : https://www.instagram.com/localpestcontrol.id/\nFacebook : https://www.facebook.com/localpestcontrol.id`
         );
         const waUrl = phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`;
         window.open(waUrl, '_blank');
