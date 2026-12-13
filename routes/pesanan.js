@@ -32,6 +32,7 @@ async function ensureTable() {
       created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     ) CHARACTER SET utf8mb4
   `);
+  await run("UPDATE order_requests SET status = 'Dikerjakan' WHERE status = 'Selesai'");
   tableReady = true;
 }
 
@@ -59,7 +60,7 @@ router.post('/', rateLimit, async (req, res) => {
   }
 });
 
-const STATUS = ['Baru', 'Dihubungi', 'Survey Dijadwalkan', 'Selesai', 'Batal'];
+const STATUS = ['Baru', 'Dihubungi', 'Survey Dijadwalkan', 'Penawaran', 'Dikerjakan', 'Batal'];
 
 // ADMIN: GET /api/pesanan
 router.get('/', requireAuth, requireAdmin, async (req, res) => {
