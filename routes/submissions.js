@@ -85,8 +85,11 @@ router.get('/', requireAuth, async (req, res) => {
     const conditions = [];
     const params = [];
 
-    // Karyawan hanya bisa lihat submission milik sendiri
-    if (req.user.role !== 'admin') {
+    // Supervisor: slip sendiri + seluruh slip karyawan. Karyawan: hanya milik sendiri.
+    if (req.user.role === 'supervisor') {
+      conditions.push(`(s.submitted_by = ? OR u.role = 'karyawan')`);
+      params.push(req.user.id);
+    } else if (req.user.role !== 'admin') {
       conditions.push(`s.submitted_by = ?`);
       params.push(req.user.id);
     }
@@ -118,9 +121,9 @@ router.get('/', requireAuth, async (req, res) => {
 // ── GET /api/submissions/:id ──────────────────────────────────────────────────
 router.get('/:id', requireAuth, async (req, res) => {
   try {
-    const row = await get(`SELECT s.*, u.username, u.full_name FROM submissions s LEFT JOIN users u ON u.id = s.submitted_by WHERE s.id = ?`, [req.params.id]);
+    const row = await get(`SELECT s.*, u.username, u.full_name, u.role AS author_role FROM submissions s LEFT JOIN users u ON u.id = s.submitted_by WHERE s.id = ?`, [req.params.id]);
     if (!row) return res.status(404).json({ error: 'Tidak ditemukan' });
-    if (req.user.role !== 'admin' && row.submitted_by !== req.user.id) return res.status(403).json({ error: 'Akses ditolak' });
+    if (req.user.role !== 'admin' && row.submitted_by !== req.user.id && !(req.user.role === 'supervisor' && row.author_role === 'karyawan')) return res.status(403).json({ error: 'Akses ditolak' });
     try { row.form_data = typeof row.form_data === 'string' ? JSON.parse(row.form_data) : (row.form_data || {}); } catch (_) { row.form_data = {}; }
     try { row.image_urls = typeof row.image_urls === 'string' ? JSON.parse(row.image_urls || '[]') : (row.image_urls || []); } catch (_) { row.image_urls = []; }
     delete row.signature_b64;
@@ -134,9 +137,9 @@ router.get('/:id', requireAuth, async (req, res) => {
 // ── GET /api/submissions/:id/signature ───────────────────────────────────────
 router.get('/:id/signature', requireAuth, async (req, res) => {
   try {
-    const row = await get('SELECT signature_b64, submitted_by FROM submissions WHERE id = ?', [req.params.id]);
+    const row = await get('SELECT s.signature_b64, s.submitted_by, u.role AS author_role FROM submissions s LEFT JOIN users u ON u.id = s.submitted_by WHERE s.id = ?', [req.params.id]);
     if (!row) return res.status(404).json({ error: 'Tidak ditemukan' });
-    if (req.user.role !== 'admin' && row.submitted_by !== req.user.id) return res.status(403).json({ error: 'Akses ditolak' });
+    if (req.user.role !== 'admin' && row.submitted_by !== req.user.id && !(req.user.role === 'supervisor' && row.author_role === 'karyawan')) return res.status(403).json({ error: 'Akses ditolak' });
     res.json({ ok: true, signature_b64: row.signature_b64 });
   } catch (err) {
     console.error('[submissions GET signature]', err);

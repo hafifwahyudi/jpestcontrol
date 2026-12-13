@@ -353,6 +353,8 @@ router.get('/:id', requireAuth, async (req, res) => {
   if (!row) return res.status(404).json({ error: 'Submission tidak ditemukan' });
 
   const PRI = '#e06d2b';
+  let footerT2 = '';
+  try { const t2 = JSON.parse(row.form_data || '{}').teknisi_2; if (t2) footerT2 = ` & ${t2}`; } catch (_) {}
   const doc = new PDFDocument({ size: 'A4', margin: 0, autoFirstPage: true, bufferPages: true });
   const W = doc.page.width - 90;
 
@@ -367,7 +369,7 @@ router.get('/:id', requireAuth, async (req, res) => {
       doc.rect(45, fY - 6, W, 28).fill(PRI);
       doc.fillColor('white').fontSize(7.5).font('Helvetica')
         .text('Local Pest Control | www.localpestcontrol.id | 082 332 173 442', 52, fY)
-        .text(`Report #${row.id} | Dicetak: ${new Date().toLocaleString('id-ID')} | Oleh: ${row.tech_name || row.username || '-'} | Hal. ${i + 1}/${pageCount}`, 52, fY + 11);
+        .text(`Report #${row.id} | Dicetak: ${new Date().toLocaleString('id-ID')} | Oleh: ${row.tech_name || row.username || '-'}${footerT2} | Hal. ${i + 1}/${pageCount}`, 52, fY + 11);
     }
     const pdfBuf = Buffer.concat(bufs);
     res.setHeader('Content-Type', 'application/pdf');
@@ -434,7 +436,7 @@ router.get('/export/excel', requireAuth, async (req, res) => {
     'Chemical 1', 'Dosis 1', 'Jumlah Pemakaian 1',
     'Chemical 2', 'Dosis 2', 'Jumlah Pemakaian 2',
     'Catatan', 'Nama Client (TTD)', 'Telp Client', 'Teknisi Bertugas', 'Foto Count',
-    'Disubmit Oleh', 'Waktu Submit',
+    'Disubmit (Teknisi 1)', 'Teknisi 2', 'Waktu Submit',
   ];
   ws.addRow(headers);
 
@@ -479,6 +481,7 @@ router.get('/export/excel', requireAuth, async (req, res) => {
       [fd.teknisi_1, fd.teknisi_2].filter(Boolean).join(', ') || '-',
       imgUrls.length,
       row.tech_name || row.username || '-',
+      fd.teknisi_2 || '-',
       row.created_at,
     ]);
     r.eachCell({ includeEmpty: false }, cell => {
@@ -498,7 +501,7 @@ router.get('/export/excel', requireAuth, async (req, res) => {
   });
 
   // Column widths
-  const colWidths = [5, 12, 18, 25, 35, 18, 11, 11, 45, 10, 13, 13, 14, 20, 14, 18, 20, 14, 18, 40, 22, 16, 28, 8, 20, 22];
+  const colWidths = [5, 12, 18, 25, 35, 18, 11, 11, 45, 10, 13, 13, 14, 20, 14, 18, 20, 14, 18, 40, 22, 16, 28, 8, 20, 20, 22];
   colWidths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
 
   // Auto-filter
@@ -644,7 +647,8 @@ router.get('/:id/excel', requireAuth, async (req, res) => {
   }
 
   addSection('META');
-  addField('Disubmit Oleh', row.tech_name || row.username || '-');
+  addField('Disubmit (Teknisi 1)', row.tech_name || row.username || '-');
+  { let f2 = {}; try { f2 = JSON.parse(row.form_data || '{}'); } catch (_) {} addField('Teknisi 2', f2.teknisi_2 || '-'); }
   addField('Waktu Submit', row.created_at);
   addField('Report ID', `#${row.id}`);
 

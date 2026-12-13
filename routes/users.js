@@ -26,7 +26,7 @@ router.post('/', async (req, res) => {
   const { username, password, full_name, role = 'karyawan' } = req.body;
   if (!username || !password) return res.status(400).json({ error: 'Username dan password wajib diisi' });
   if (password.length < 6) return res.status(400).json({ error: 'Password minimal 6 karakter' });
-  if (!['karyawan', 'admin'].includes(role)) return res.status(400).json({ error: 'Role tidak valid' });
+  if (!['karyawan', 'supervisor', 'admin'].includes(role)) return res.status(400).json({ error: 'Role tidak valid' });
 
   const existing = await get('SELECT id FROM users WHERE username = ?', [username]);
   if (existing) return res.status(409).json({ error: 'Username sudah digunakan' });
@@ -61,7 +61,7 @@ router.put('/:id', async (req, res) => {
       const fields = [], params = [];
       if (full_name !== undefined) { fields.push('full_name = ?'); params.push(full_name); }
       if (role !== undefined) {
-        if (!['karyawan', 'admin'].includes(role)) return res.status(400).json({ error: 'Role tidak valid' });
+        if (!['karyawan', 'supervisor', 'admin'].includes(role)) return res.status(400).json({ error: 'Role tidak valid' });
         fields.push('role = ?'); params.push(role);
       }
       if (fields.length) await run(`UPDATE users SET ${fields.join(', ')} WHERE id = ?`, [...params, id]);

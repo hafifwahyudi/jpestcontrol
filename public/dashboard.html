@@ -618,6 +618,11 @@
       color: var(--green-800);
     }
 
+    .role-supervisor {
+      background: #e8edf8;
+      color: #3a5a9e;
+    }
+
     /* USER MODAL */
     .form-row {
       display: grid;
@@ -777,7 +782,8 @@
                 <th>Client</th>
                 <th>Alamat</th>
                 <th>Tgl Service</th>
-                <th>Disubmit Oleh</th>
+                <th>Disubmit (Teknisi 1)</th>
+                <th>Teknisi 2</th>
                 <th>Submitted</th>
                 <th>Diubah</th>
                 <th>Foto</th>
@@ -786,7 +792,7 @@
             </thead>
             <tbody id="tableBody">
               <tr>
-                <td colspan="9" style="text-align:center;padding:40px;color:var(--muted)">Memuat data...</td>
+                <td colspan="10" style="text-align:center;padding:40px;color:var(--muted)">Memuat data...</td>
               </tr>
             </tbody>
           </table>
@@ -888,6 +894,7 @@
               <label>Role</label>
               <select id="uRole">
                 <option value="karyawan">Karyawan</option>
+                <option value="supervisor">Supervisor</option>
                 <option value="admin">Admin</option>
               </select>
             </div>
@@ -1076,7 +1083,7 @@
       // Table
       const tbody = document.getElementById('tableBody');
       if (!data.length) {
-        tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><div class="icon">📋</div><p>Belum ada data submission</p></div></td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state"><div class="icon">📋</div><p>Belum ada data submission</p></div></td></tr>`;
         return;
       }
       tbody.innerHTML = data.map(row => {
@@ -1091,13 +1098,16 @@
           <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${fd.alamat || '-'}</td>
           <td><span class="badge badge-green">${fd.tanggal || '-'}</span></td>
           <td style="font-size:12px;color:var(--muted)">${row.full_name || row.username || '-'}</td>
+           <td style="font-size:12px;color:var(--muted)">${fd.teknisi_2 || '-'}</td>
           <td style="font-size:11px;color:var(--muted);white-space:nowrap">${submittedAt}</td>
           <td style="font-size:11px;white-space:nowrap">${updatedAt ? `<span style="color:#b45309">${updatedAt}</span>` : '<span style="color:var(--muted)">—</span>'}</td>
           <td>${imgs.length > 0 ? `<span class="badge badge-blue">📷 ${imgs.length}</span>` : '<span style="color:var(--muted);font-size:12px">—</span>'}</td>
           <td>
             <div class="actions">
               <button class="btn-sm btn-detail" onclick="openDetail(${row.id})">Detail</button>
-              <button class="btn-sm" style="background:#e8edf8;color:#3a5a9e" onclick="window.location.href='/form.html?edit=${row.id}'">✏️ Edit</button>
+              ${isOwner
+                ? `<button class="btn-sm" style="background:#e8edf8;color:#3a5a9e" onclick="window.location.href='/form.html?edit=${row.id}'">✏️ Edit</button>`
+                : `<button class="btn-sm" style="background:#e8edf8;color:#3a5a9e;opacity:.45;cursor:not-allowed" disabled title="Hanya pembuat slip yang dapat mengedit">✏️ Edit</button>`}
               <button class="btn-sm btn-pdf" onclick="window.open('/api/reports/${row.id}','_blank')">📄 PDF</button>
               <button class="btn-sm" style="background:#e8f5e9;color:#2e7d32" onclick="shareViaWA(${row.id},'${(fd.nama_client || '').replace(/'/g, '')}',' ${(fd.client_telp || '').replace(/'/g, '')}')">📲 WA</button>
               ${currentUser?.role === 'admin' ? `<button class="btn-sm btn-xls" onclick="window.location.href='/api/reports/${row.id}/excel'">📊 Excel</button>` : ''}

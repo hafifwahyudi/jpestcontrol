@@ -102,7 +102,13 @@ async function cloudinaryDelete(secureUrl) {
 // ── UNIFIED API ───────────────────────────────────────────────────────────────
 async function uploadImage(buffer, folder = 'pest-control/evidence', filename = '') {
   if (PROVIDER === 'cloudinary') {
-    return cloudinaryUpload(buffer, folder, filename);
+    try {
+      return await cloudinaryUpload(buffer, folder, filename);
+    } catch (e) {
+      // Cloudinary tidak terjangkau (mis. offline/DNS) -> simpan lokal agar slip tetap bisa diposting
+      console.warn('[storage] Cloudinary gagal, simpan lokal:', e.message);
+      return localUpload(buffer, filename || 'image.jpg');
+    }
   }
   return localUpload(buffer, filename || 'image.jpg');
 }
